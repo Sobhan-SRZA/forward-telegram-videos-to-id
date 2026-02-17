@@ -33,8 +33,8 @@ This project logs in using a Telegram user account (not a Bot API token) and fil
 Clone the repository:
 
 ```bash
-git clone https://github.com/your-username/telegram-video-forwarder.git
-cd telegram-video-forwarder
+git clone https://github.com/Sobhan-SRZA/forward-telegram-videos-to-id.git
+cd forward-telegram-videos-to-id
 ````
 
 Install dependencies:
