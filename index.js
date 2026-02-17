@@ -1,4 +1,7 @@
-const { TelegramClient } = require("telegram");
+const {
+    TelegramClient,
+    Api
+} = require("telegram");
 const { StringSession } = require("telegram/sessions");
 const config = require("./config");
 const input = require("input");
@@ -26,8 +29,34 @@ const stringSession = new StringSession(config.sessionStr);
     console.log("Session string:", client.session.save());
 
     // Get entities 
-    const source = await client.getEntity(config.sourceChannel);
-    const dest = await client.getEntity(config.destination);
+    async function resolveChannel(link) {
+        if (link.includes("joinchat") || link.includes("+")) {
+            const hash = link.split("/").pop().replace("+", "");
+            try {
+                const result = await client.invoke(
+                    new Api.messages.ImportChatInvite({ hash })
+                );
+
+                return Number(result.chat.id);
+            }
+
+            catch {
+                const result = await client.invoke(
+                    new Api.messages.CheckChatInvite({ hash })
+                );
+
+                return await client.getEntity(Number(result.chat.id));
+            }
+        }
+
+        else {
+            const username = link.replace("https://t.me/", "").replace("@", "");
+            return await client.getEntity(username);
+        }
+    }
+
+    const source = await resolveChannel(config.sourceChannel);
+    const dest = await resolveChannel(config.destination);
 
     // Get all messages
     const messages = await client.getMessages(source, {
@@ -36,14 +65,15 @@ const stringSession = new StringSession(config.sessionStr);
 
     let count = 0;
 
-    for (let msg of messages) {
+    for (let msg of messages.reverse()) {
         // Filter just messages have video
         if (msg.video || (msg.media && msg.media.className === "MessageMediaDocument" && msg.video)) {
-            console.log("🎥 The video is forwarding...");
+            console.log(`[${count + 1}] | 🎥 The video is forwarding...`);
 
             await client.forwardMessages(dest, {
                 messages: [msg.id],
-                fromPeer: source
+                fromPeer: source,
+                dropAuthor: true
             }).then(() => count++);
         }
     }
