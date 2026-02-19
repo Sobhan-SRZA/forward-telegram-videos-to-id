@@ -1,4 +1,4 @@
-ّ# Telegram Video Forwarder (Userbot)
+# Telegram Video Forwarder (Userbot)
 
 A professional **Telegram Userbot automation tool** built with **Node.js** and **GramJS (MTProto)** that forwards **only video messages** from a source channel to a destination channel.
 
